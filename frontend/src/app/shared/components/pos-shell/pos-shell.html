@@ -1,0 +1,91 @@
+<div class="pos-backdrop">
+  <div class="pos-bezel">
+    <!-- Top decorative kiosk sensor bar (hidden in print) -->
+    <div class="pos-camera-bar no-print" aria-hidden="true">
+      <span class="pos-speaker"></span>
+      <span class="pos-camera-dot"></span>
+    </div>
+
+    <div class="pos-screen">
+      <!-- Fixed Kiosk Header -->
+      <header class="pos-header no-print">
+        <div class="pos-header__brand">
+          <div class="pos-logo-badge" aria-hidden="true">CR</div>
+          <div class="pos-brand-text">
+            <div class="pos-brand-name">BỆNH VIỆN CHỢ RẪY</div>
+            <div class="pos-brand-sub">KIOSK LẤY SỐ THỨ TỰ • {{ clockText() }}</div>
+          </div>
+        </div>
+
+        <div class="pos-header__controls">
+          <button
+            type="button"
+            class="a11y-btn"
+            [class.a11y-btn--active]="a11y.voiceEnabled()"
+            (click)="a11y.toggleVoice()"
+            title="Bật hoặc tắt đọc hướng dẫn bằng giọng nói"
+          >
+            <span>{{ a11y.voiceEnabled() ? '🔊' : '🔇' }}</span>
+            <span>{{ a11y.voiceEnabled() ? 'Đang bật loa' : 'Tắt loa' }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="a11y-btn"
+            [class.a11y-btn--active]="a11y.largeText()"
+            (click)="a11y.toggleLargeText()"
+            title="Phóng to cỡ chữ cho người cao tuổi"
+          >
+            <span>A+</span>
+            <span>{{ a11y.largeText() ? 'Chữ cực to' : 'Chữ to' }}</span>
+          </button>
+
+          @if (showHomeButton()) {
+            <button
+              type="button"
+              class="a11y-btn a11y-btn--home"
+              (click)="goHome()"
+              title="Quay về màn hình chính"
+            >
+              <span>🏠</span>
+              <span>Trang chủ</span>
+            </button>
+          }
+        </div>
+      </header>
+
+      <!-- Visual 3-Step Indicator -->
+      @if (currentStep() > 0) {
+        <nav class="pos-stepper no-print" aria-label="Tiến trình lấy số">
+          <div
+            class="pos-step"
+            [class.pos-step--active]="currentStep() === 1"
+            [class.pos-step--done]="currentStep() > 1"
+          >
+            <span class="pos-step__num">{{ currentStep() > 1 ? '✓' : '1' }}</span>
+            <span class="pos-step__label">Thông tin</span>
+          </div>
+          <div class="pos-step__line" [class.pos-step__line--done]="currentStep() > 1"></div>
+          <div
+            class="pos-step"
+            [class.pos-step--active]="currentStep() === 2"
+            [class.pos-step--done]="currentStep() > 2"
+          >
+            <span class="pos-step__num">{{ currentStep() > 2 ? '✓' : '2' }}</span>
+            <span class="pos-step__label">Chọn khoa</span>
+          </div>
+          <div class="pos-step__line" [class.pos-step__line--done]="currentStep() > 2"></div>
+          <div class="pos-step" [class.pos-step--active]="currentStep() === 3">
+            <span class="pos-step__num">3</span>
+            <span class="pos-step__label">In phiếu</span>
+          </div>
+        </nav>
+      }
+
+      <!-- Scrollable Main Body -->
+      <main class="pos-content">
+        <ng-content />
+      </main>
+    </div>
+  </div>
+</div>

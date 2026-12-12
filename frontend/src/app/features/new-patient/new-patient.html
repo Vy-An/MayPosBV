@@ -1,0 +1,128 @@
+<app-pos-shell [currentStep]="1" [showHomeButton]="true">
+  <section class="new-patient">
+    <h1 class="kiosk-title">ĐĂNG KÝ BỆNH NHÂN MỚI</h1>
+    <p class="kiosk-subtitle">
+      Nhập thông tin cơ bản — Hệ thống sẽ tự động cấp <strong>Mã số bệnh nhân</strong>
+    </p>
+
+    @if (errorMessage()) {
+      <div class="kiosk-alert kiosk-alert--error" role="alert">
+        ⚠️ {{ errorMessage() }}
+      </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="patient-form" novalidate>
+      <!-- Full Name -->
+      <div class="field-block">
+        <label class="kiosk-label" for="fullName">1. Họ và tên người bệnh *</label>
+        <input
+          id="fullName"
+          type="text"
+          formControlName="fullName"
+          class="kiosk-input uppercase-input"
+          placeholder="VD: NGUYỄN VĂN AN"
+          autocomplete="name"
+        />
+      </div>
+
+      <!-- Gender -->
+      <div class="field-block">
+        <span class="kiosk-label">2. Giới tính *</span>
+        <div class="gender-grid">
+          <button
+            type="button"
+            class="gender-card"
+            [class.gender-card--selected]="selectedGender() === 'Nam'"
+            (click)="setGender('Nam')"
+          >
+            <span class="gender-card__icon">👨</span>
+            <span>NAM</span>
+          </button>
+          <button
+            type="button"
+            class="gender-card"
+            [class.gender-card--selected]="selectedGender() === 'Nữ'"
+            (click)="setGender('Nữ')"
+          >
+            <span class="gender-card__icon">👩</span>
+            <span>NỮ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Birth Year -->
+      <div class="field-block">
+        <div class="label-row">
+          <label class="kiosk-label" for="birthYear">3. Năm sinh *</label>
+          @if (estimatedAge() !== null) {
+            <span class="age-pill">Tuổi: {{ estimatedAge() }} tuổi</span>
+          }
+        </div>
+        <div class="year-stepper">
+          <button type="button" class="step-btn" (click)="adjustBirthYear(-1)" aria-label="Giảm 1 năm">
+            −
+          </button>
+          <input
+            id="birthYear"
+            type="number"
+            inputmode="numeric"
+            formControlName="birthYear"
+            (input)="onBirthYearInput($event)"
+            class="kiosk-input year-input"
+            [min]="1900"
+            [max]="currentYear"
+          />
+          <button type="button" class="step-btn" (click)="adjustBirthYear(1)" aria-label="Tăng 1 năm">
+            +
+          </button>
+        </div>
+        <div class="quick-years">
+          @for (yr of quickYears; track yr) {
+            <button
+              type="button"
+              class="year-chip"
+              [class.year-chip--active]="birthYearValue() === yr"
+              (click)="setBirthYear(yr)"
+            >
+              {{ yr }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Phone -->
+      <div class="field-block">
+        <label class="kiosk-label" for="phone">4. Số điện thoại liên hệ *</label>
+        <input
+          id="phone"
+          type="tel"
+          inputmode="numeric"
+          formControlName="phone"
+          class="kiosk-input"
+          placeholder="VD: 0901234567"
+        />
+      </div>
+
+      <!-- Optional BHYT -->
+      <div class="field-block">
+        <label class="kiosk-label" for="bhytNumber">5. Mã thẻ BHYT (Không bắt buộc)</label>
+        <input
+          id="bhytNumber"
+          type="text"
+          formControlName="bhytNumber"
+          class="kiosk-input uppercase-input"
+          placeholder="Bỏ trống nếu không có BHYT"
+        />
+      </div>
+
+      <div class="kiosk-footer-actions">
+        <button type="button" class="kiosk-btn kiosk-btn--outline" (click)="goBack()">
+          ← QUAY LẠI
+        </button>
+        <button type="submit" class="kiosk-btn kiosk-btn--success" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? '⏳ ĐANG LƯU...' : 'TIẾP TỤC →' }}
+        </button>
+      </div>
+    </form>
+  </section>
+</app-pos-shell>

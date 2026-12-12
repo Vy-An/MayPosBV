@@ -1,0 +1,183 @@
+<app-pos-shell [currentStep]="2" [showHomeButton]="true">
+  <section class="dept">
+    @if (state.patient(); as p) {
+      <div class="patient-strip">
+        <div class="patient-strip__name">👤 {{ p.fullName }}</div>
+        <div class="patient-strip__meta">
+          Mã BN: <strong>{{ p.patientCode }}</strong> • {{ p.birthYear }} • {{ p.gender }}
+        </div>
+      </div>
+    }
+
+    <h1 class="kiosk-title">CHỌN LOẠI KHÁM &amp; CHUYÊN KHOA</h1>
+
+    @if (errorMessage()) {
+      <div class="kiosk-alert kiosk-alert--error" role="alert">
+        ⚠️ {{ errorMessage() }}
+      </div>
+    }
+
+    <!-- Step 2A: Exam Type -->
+    <div class="section-block">
+      <div class="section-label">1. Chọn loại hình khám:</div>
+      <div class="exam-grid">
+        <button
+          type="button"
+          class="exam-card"
+          [class.exam-card--selected]="selectedExamType() === 'BHYT (CHƯA DUYỆT)'"
+          (click)="chooseExamType('BHYT (CHƯA DUYỆT)')"
+        >
+          <span class="exam-card__icon">🏥</span>
+          <span class="exam-card__title">KHÁM BHYT</span>
+          <span class="exam-card__sub">Có thẻ BHYT (Chưa duyệt)</span>
+        </button>
+
+        <button
+          type="button"
+          class="exam-card"
+          [class.exam-card--selected]="selectedExamType() === 'KHÁM DỊCH VỤ'"
+          (click)="chooseExamType('KHÁM DỊCH VỤ')"
+        >
+          <span class="exam-card__icon">⭐</span>
+          <span class="exam-card__title">KHÁM DỊCH VỤ</span>
+          <span class="exam-card__sub">Không dùng thẻ BHYT</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 2B: Specialties Grid (Multi-Select) -->
+    <div class="section-block">
+      <div class="section-header-row">
+        <div class="section-label">2. Chạm chọn chuyên khoa khám (có thể chọn nhiều khoa):</div>
+        <button type="button" class="refresh-btn" (click)="loadSpecialties()" [disabled]="isLoading()">
+          🔄 Làm mới
+        </button>
+      </div>
+
+      @if (isLoading()) {
+        <div class="loading-box">⏳ Đang tải danh sách phòng khám hôm nay...</div>
+      } @else {
+        <div class="spec-grid">
+          @for (spec of specialties(); track spec.code) {
+            <button
+              type="button"
+              class="spec-card"
+              [class.spec-card--selected]="isSelected(spec.code)"
+              [class.spec-card--full]="spec.routingStatus === 'full'"
+              [disabled]="spec.routingStatus === 'full'"
+              [attr.aria-pressed]="isSelected(spec.code)"
+              (click)="toggleSpecialty(spec)"
+            >
+              <div class="spec-card__top">
+                <span class="spec-card__icon">{{ getIconEmoji(spec.icon) }}</span>
+                <div class="spec-card__badges">
+                  @if (isSelected(spec.code)) {
+                    <span class="spec-card__check">✓ Phiếu #{{ getSelectionOrder(spec.code) }}</span>
+                  }
+                  <span class="spec-card__fee">{{ formatFee(spec) }}</span>
+                </div>
+              </div>
+
+              <div class="spec-card__name">{{ spec.name }}</div>
+              <div class="spec-card__desc">{{ spec.shortDescription }}</div>
+
+              @switch (spec.routingStatus) {
+                @case ('normal') {
+                  <div class="status-pill status-pill--ok">
+                    🟢 Còn {{ spec.availableSlots }} lượt
+                  </div>
+                }
+                @case ('reroute_same_specialty') {
+                  <div class="status-pill status-pill--reroute">
+                    🟠 Phòng 1 đầy → Tự chuyển {{ spec.nextAssignedRoom?.name }}
+                  </div>
+                }
+                @case ('reroute_fallback') {
+                  <div class="status-pill status-pill--fallback">
+                    🟣 Khoa đầy → Chuyển PK Tăng Cường
+                  </div>
+                }
+                @default {
+                  <div class="status-pill status-pill--full">🔴 Hết lượt hôm nay</div>
+                }
+              }
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Transparent Live Room Allocation Preview for All Selected Specialties -->
+    @if (selectedSpecialties().length > 0) {
+      <div class="room-preview">
+        <div class="room-preview__header">
+          <div class="room-preview__title">
+            🏥 Đã chọn {{ selectedSpecialties().length }} chuyên khoa (mỗi khoa 1 phiếu riêng)
+          </div>
+          <button type="button" class="clear-btn" (click)="clearSelections()">✕ Bỏ chọn hết</button>
+        </div>
+
+        <div class="selected-summary-list">
+          @for (chosen of selectedSpecialties(); track chosen.code; let idx = $index) {
+            <div class="selected-summary-item">
+              <div class="selected-summary-item__top">
+                <strong>Phiếu {{ idx + 1 }}: {{ chosen.name }}</strong>
+                <span class="selected-summary-item__fee">{{ formatFee(chosen) }}</span>
+              </div>
+              <div class="room-preview__list">
+                @for (room of chosen.rooms; track room.roomCode) {
+                  <div class="room-row" [class.room-row--full]="room.isFull">
+                    <span>{{ room.name }}</span>
+                    <strong>
+                      {{ room.currentCount }}/{{ room.maxCapacity }}
+                      {{ room.isFull ? '(ĐÃ ĐẦY)' : '(Còn chỗ)' }}
+                    </strong>
+                  </div>
+                }
+              </div>
+              @if (chosen.routingStatus === 'reroute_same_specialty' && chosen.nextAssignedRoom) {
+                <div class="room-preview__notice">
+                  🔀 Phòng chính đã đủ lượt — Phiếu sẽ tự động cấp vào
+                  <strong>{{ chosen.nextAssignedRoom.name }}</strong>
+                  ({{ chosen.nextAssignedRoom.location }}).
+                </div>
+              }
+              @if (chosen.routingStatus === 'reroute_fallback' && chosen.nextAssignedRoom) {
+                <div class="room-preview__notice room-preview__notice--purple">
+                  🔀 Tất cả phòng khoa {{ chosen.name }} đã đủ lượt — Phiếu sẽ tự động chuyển sang
+                  <strong>{{ chosen.nextAssignedRoom.name }}</strong>
+                  ({{ chosen.nextAssignedRoom.location }}).
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="room-preview__total">
+          <span>Tổng phí tạm tính ({{ selectedSpecialties().length }} phiếu):</span>
+          <strong>{{ formatVnd(totalEstimatedFee()) }}</strong>
+        </div>
+      </div>
+    }
+
+    <div class="kiosk-footer-actions">
+      <button type="button" class="kiosk-btn kiosk-btn--outline" (click)="goBack()">
+        ← HỦY
+      </button>
+      <button
+        type="button"
+        class="kiosk-btn kiosk-btn--success"
+        [disabled]="selectedSpecialties().length === 0 || isIssuing()"
+        (click)="issueTickets()"
+      >
+        @if (isIssuing()) {
+          ⏳ ĐANG CẤP {{ selectedSpecialties().length }} PHIẾU...
+        } @else if (selectedSpecialties().length > 1) {
+          🎫 LẤY {{ selectedSpecialties().length }} PHIẾU KHÁM NGAY
+        } @else {
+          🎫 LẤY SỐ THỨ TỰ NGAY
+        }
+      </button>
+    </div>
+  </section>
+</app-pos-shell>

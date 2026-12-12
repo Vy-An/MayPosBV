@@ -1,0 +1,52 @@
+<app-pos-shell [currentStep]="0" [showHomeButton]="false">
+  <section class="home">
+    <div class="home__welcome">
+      <h1 class="home__heading">XIN CHÀO QUÝ BỆNH NHÂN!</h1>
+      <p class="home__lead">
+        Chạm vào <strong>1 trong 2 ô lớn</strong> bên dưới để lấy số thứ tự khám bệnh
+      </p>
+      <button type="button" class="home__voice-pill" (click)="speakGuide()">
+        🔊 Nghe hướng dẫn bằng giọng nói
+      </button>
+    </div>
+
+    <div class="home__actions">
+      <button type="button" class="home-card home-card--new" (click)="goNewPatient()">
+        <div class="home-card__icon" aria-hidden="true">🆕</div>
+        <div class="home-card__body">
+          <div class="home-card__title">BỆNH NHÂN MỚI</div>
+          <div class="home-card__desc">
+            Khám lần đầu tại bệnh viện, chưa có Mã bệnh nhân
+          </div>
+          <div class="home-card__cta">CHẠM VÀO ĐÂY ĐỂ ĐĂNG KÝ →</div>
+        </div>
+      </button>
+
+      <button type="button" class="home-card home-card--returning" (click)="goReturningPatient()">
+        <div class="home-card__icon" aria-hidden="true">🔄</div>
+        <div class="home-card__body">
+          <div class="home-card__title">TÁI KHÁM (ĐÃ CÓ MÃ)</div>
+          <div class="home-card__desc">
+            Nhập Mã BN, SĐT hoặc Mã phiếu cũ để coi lịch tái khám &amp; lấy số nhanh
+          </div>
+          <div class="home-card__cta">CHẠM VÀO ĐÂY ĐỂ TRA CỨU →</div>
+        </div>
+      </button>
+    </div>
+
+    <div class="home__steps-guide">
+      <div class="guide-pill">
+        <span class="guide-pill__num">1</span>
+        <span>Nhập thông tin</span>
+      </div>
+      <div class="guide-pill">
+        <span class="guide-pill__num">2</span>
+        <span>Chọn khoa khám</span>
+      </div>
+      <div class="guide-pill">
+        <span class="guide-pill__num">3</span>
+        <span>Nhận phiếu STT</span>
+      </div>
+    </div>
+  </section>
+</app-pos-shell>

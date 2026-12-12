@@ -1,0 +1,54 @@
+.numpad {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.numpad__prefixes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.numpad__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.numpad__key {
+  min-height: 58px;
+  border-radius: 14px;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 1.4rem;
+  font-weight: 800;
+  box-shadow: 0 2px 0 #cbd5e1;
+}
+
+.numpad__key:hover {
+  background: #f1f5f9;
+}
+
+.numpad__key--prefix {
+  min-height: 48px;
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+  color: #075985;
+  font-size: 1.08rem;
+}
+
+.numpad__key--warn {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #92400e;
+  font-size: 1.02rem;
+}
+
+.numpad__key--danger {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
+  font-size: 0.95rem;
+}

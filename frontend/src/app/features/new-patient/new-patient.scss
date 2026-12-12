@@ -1,0 +1,112 @@
+.patient-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.field-block {
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: 16px;
+  padding: 0.85rem;
+}
+
+.uppercase-input {
+  text-transform: uppercase;
+}
+
+.gender-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+}
+
+.gender-card {
+  min-height: 68px;
+  border-radius: 14px;
+  border: 2.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: var(--ink-primary);
+  font-size: 1.2rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+.gender-card__icon {
+  font-size: 1.65rem;
+}
+
+.gender-card--selected {
+  background: #e0f2fe;
+  border-color: #0369a1;
+  color: #0c4a6e;
+  box-shadow: 0 0 0 2px rgba(3, 105, 161, 0.2);
+}
+
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.4rem;
+}
+
+.label-row .kiosk-label {
+  margin-bottom: 0;
+}
+
+.age-pill {
+  background: #dcfce7;
+  color: #065f46;
+  padding: 0.25rem 0.7rem;
+  border-radius: 99px;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.year-stepper {
+  display: grid;
+  grid-template-columns: 62px 1fr 62px;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.step-btn {
+  min-height: 58px;
+  border-radius: 14px;
+  border: 2px solid #0369a1;
+  background: #e0f2fe;
+  color: #0c4a6e;
+  font-size: 1.8rem;
+  font-weight: 800;
+}
+
+.year-input {
+  text-align: center;
+  font-size: 1.45rem;
+}
+
+.quick-years {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.year-chip {
+  flex: 1 1 28%;
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.year-chip--active {
+  background: #0369a1;
+  border-color: #0369a1;
+  color: #ffffff;
+}

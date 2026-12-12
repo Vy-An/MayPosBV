@@ -1,0 +1,119 @@
+<article class="receipt print-ticket-area" aria-label="Phiếu số thứ tự phòng khám">
+  <!-- Hospital Header matching Chợ Rẫy photo -->
+  <div class="receipt__header">
+    <svg class="receipt__logo" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="29" fill="none" stroke="#111111" stroke-width="2" stroke-dasharray="3 2" />
+      <circle cx="32" cy="32" r="23" fill="none" stroke="#111111" stroke-width="1.6" />
+      <path d="M32 15v34M15 32h34" stroke="#111111" stroke-width="2.2" opacity="0.22" />
+      <text x="32" y="37" text-anchor="middle" font-size="16" font-weight="800" fill="#111111">CR</text>
+    </svg>
+    <div class="receipt__hospital">
+      <div class="receipt__hospital-en">CHO RAY HOSPITAL</div>
+      <div class="receipt__hospital-vi">BỆNH VIỆN CHỢ RẪY</div>
+    </div>
+  </div>
+
+  <!-- Main Title & Timestamp -->
+  <h2 class="receipt__title">
+    {{ isFollowUpTicket() ? 'PHIẾU TÁI KHÁM - SỐ THỨ TỰ' : 'SỐ THỨ TỰ PHÒNG KHÁM' }}
+  </h2>
+  <div class="receipt__time">{{ formattedTimeLine() }}</div>
+  <div class="receipt__exam-type">LOẠI HÌNH KHÁM: {{ ticket().examType }}</div>
+
+  <!-- Barcode Code128 -->
+  <div class="receipt__barcode-wrap">
+    <svg #barcodeSvg class="receipt__barcode" role="img" [attr.aria-label]="'Mã vạch ' + ticket().ticketCode"></svg>
+    <div class="receipt__ticket-code">{{ ticket().ticketCode }}</div>
+  </div>
+
+  <!-- Patient Info Block -->
+  <div class="receipt__patient-info">
+    <div class="receipt__row">
+      <span class="receipt__lbl">Mã số BN:</span>
+      <span class="receipt__val receipt__val--bold">{{ ticket().patientSnapshot.patientCode }}</span>
+    </div>
+    <div class="receipt__row">
+      <span class="receipt__lbl">Tên BN:</span>
+      <span class="receipt__val receipt__val--bold">{{ ticket().patientSnapshot.fullName }}</span>
+    </div>
+    <div class="receipt__row receipt__row--split">
+      <div class="receipt__pair">
+        <span class="receipt__lbl">Năm sinh:</span>
+        <span class="receipt__val receipt__val--bold">{{ ticket().patientSnapshot.birthYear }}</span>
+      </div>
+      <div class="receipt__pair">
+        <span class="receipt__lbl receipt__lbl--inline">Giới tính:</span>
+        <span class="receipt__val receipt__val--bold">{{ ticket().patientSnapshot.gender }}</span>
+      </div>
+    </div>
+    <div class="receipt__row">
+      <span class="receipt__lbl">Thẻ BHYT:</span>
+      <span class="receipt__val">{{ ticket().patientSnapshot.bhytNumber || '' }}</span>
+    </div>
+  </div>
+
+  <!-- Service Details & Queue Number -->
+  <div class="receipt__service-section">
+    <div class="receipt__section-heading">Danh sách chi tiết dịch vụ:</div>
+
+    <div class="receipt__service-grid">
+      <div class="receipt__stt-col">
+        <div class="receipt__stt-label">Số thứ tự</div>
+        <div class="receipt__stt-num">{{ ticket().queueNumber }}</div>
+      </div>
+
+      <div class="receipt__room-col">
+        <div class="receipt__room-name">{{ ticket().roomSnapshot.name }}</div>
+        <div class="receipt__room-loc">{{ ticket().roomSnapshot.location }}</div>
+        @if (ticket().doctorName) {
+          <div class="receipt__doctor">BS: {{ ticket().doctorName }}</div>
+        }
+      </div>
+    </div>
+
+    @if (isFollowUpTicket()) {
+      <div class="receipt__followup-box">
+        <div class="receipt__followup-title">THÔNG TIN TÁI KHÁM</div>
+        <div class="receipt__followup-row">
+          <span>Ngày tái khám:</span>
+          <strong>{{ formattedFollowUpDate() }}</strong>
+        </div>
+        <div class="receipt__followup-row">
+          <span>Bác sĩ khám:</span>
+          <strong>{{ ticket().doctorName || 'BS. TRỰC PHÒNG KHÁM' }}</strong>
+        </div>
+        <div class="receipt__followup-row">
+          <span>Phòng khám:</span>
+          <strong>{{ ticket().roomSnapshot.name }}</strong>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Notes -->
+  <div class="receipt__notes">
+    <div class="receipt__notes-title">Lưu ý:</div>
+    <div class="receipt__note-item">- Người bệnh vui lòng giữ phiếu này qua Phòng khám.</div>
+    <div class="receipt__note-item">
+      - Số thứ tự chỉ có giá trị trong ngày <strong>{{ formattedValidDate() }}</strong>.
+    </div>
+  </div>
+
+  <!-- Payment QR Section -->
+  <div class="receipt__payment">
+    <div class="receipt__qr-box">
+      @if (qrDataUrl()) {
+        <img [src]="qrDataUrl()" alt="Mã QR nạp tiền khám" class="receipt__qr-img" />
+      }
+    </div>
+    <div class="receipt__fee-col">
+      <div class="receipt__fee-label">Quét mã để nạp<br />tiền khám:</div>
+      <div class="receipt__fee-amount">{{ formattedFee() }}</div>
+    </div>
+  </div>
+
+  <!-- Thermal Footer -->
+  <div class="receipt__footer">
+    ISOFH - {{ ticket().kioskName }} - {{ formattedFooterTimestamp() }}
+  </div>
+</article>

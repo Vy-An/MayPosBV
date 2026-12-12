@@ -1,0 +1,268 @@
+:root {
+  --bg-desktop-1: #0b2545;
+  --bg-desktop-2: #133c55;
+  --kiosk-surface: #f4f8fb;
+  --kiosk-card: #ffffff;
+  --kiosk-border: #cbd5e1;
+  --ink-primary: #0f172a;
+  --ink-secondary: #334155;
+  --ink-muted: #475569;
+
+  --brand-primary: #0369a1;
+  --brand-primary-dark: #075985;
+  --brand-emerald: #047857;
+  --brand-emerald-dark: #065f46;
+  --brand-amber: #b45309;
+  --brand-amber-bg: #fef3c7;
+  --brand-purple: #6d28d9;
+  --brand-purple-bg: #ede9fe;
+  --brand-danger: #b91c1c;
+  --brand-danger-bg: #fee2e2;
+
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --shadow-card: 0 4px 14px rgba(15, 23, 42, 0.08);
+  --shadow-bezel: 0 28px 70px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+html {
+  font-size: 16px;
+  height: 100%;
+}
+
+html.a11y-large {
+  font-size: 19px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink-primary);
+  background: radial-gradient(circle at top, #1d4e78 0%, var(--bg-desktop-1) 60%, #071930 100%);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+/* Shared Kiosk Utility Classes */
+.kiosk-card {
+  background: var(--kiosk-card);
+  border: 2px solid var(--kiosk-border);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  box-shadow: var(--shadow-card);
+}
+
+.kiosk-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+  line-height: 1.25;
+}
+
+.kiosk-subtitle {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.kiosk-alert {
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45;
+  margin-bottom: 1rem;
+}
+
+.kiosk-alert--error {
+  background: var(--brand-danger-bg);
+  color: var(--brand-danger);
+  border: 2px solid #fca5a5;
+}
+
+.kiosk-alert--warning {
+  background: var(--brand-amber-bg);
+  color: #78350f;
+  border: 2px solid #f59e0b;
+}
+
+.kiosk-alert--info {
+  background: #e0f2fe;
+  color: #0c4a6e;
+  border: 2px solid #7dd3fc;
+}
+
+.kiosk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 62px;
+  padding: 0.85rem 1.25rem;
+  border-radius: var(--radius-md);
+  border: 2px solid transparent;
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  width: 100%;
+}
+
+.kiosk-btn--primary {
+  background: var(--brand-primary);
+  color: #ffffff;
+}
+
+.kiosk-btn--primary:hover:not(:disabled) {
+  background: var(--brand-primary-dark);
+}
+
+.kiosk-btn--success {
+  background: var(--brand-emerald);
+  color: #ffffff;
+}
+
+.kiosk-btn--success:hover:not(:disabled) {
+  background: var(--brand-emerald-dark);
+}
+
+.kiosk-btn--outline {
+  background: #ffffff;
+  color: var(--ink-primary);
+  border-color: #94a3b8;
+}
+
+.kiosk-btn--outline:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+.kiosk-footer-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.kiosk-input {
+  width: 100%;
+  min-height: 58px;
+  padding: 0.75rem 1rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  background: #ffffff;
+  border: 2.5px solid #94a3b8;
+  border-radius: 14px;
+}
+
+.kiosk-input:focus {
+  border-color: var(--brand-primary);
+}
+
+.kiosk-label {
+  display: block;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-bottom: 0.4rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+/* ============================================================
+   THERMAL RECEIPT 80MM PRINT ISOLATION (@media print)
+   ============================================================ */
+@page {
+  size: 80mm auto;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 80mm !important;
+    height: auto !important;
+    font-size: 13px !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .pos-backdrop,
+  .pos-bezel,
+  .pos-screen,
+  .pos-content {
+    display: block !important;
+    position: static !important;
+    width: 80mm !important;
+    max-width: 80mm !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  .print-ticket-area {
+    display: block !important;
+    width: 80mm !important;
+    margin: 0 !important;
+    padding: 3mm 4mm 5mm !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

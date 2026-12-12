@@ -1,0 +1,204 @@
+<app-pos-shell [currentStep]="1" [showHomeButton]="true">
+  <section class="returning">
+    @if (!lookupResult()) {
+      <!-- STEP A: Search Input & Touch Numpad -->
+      <h1 class="kiosk-title">TRA CỨU &amp; COI TÁI KHÁM</h1>
+      <p class="kiosk-subtitle">
+        Nhập <strong>Mã bệnh nhân</strong>, <strong>Số điện thoại</strong>, hoặc <strong>Mã phiếu cũ</strong>
+      </p>
+
+      @if (errorMessage()) {
+        <div class="kiosk-alert kiosk-alert--error" role="alert">
+          ⚠️ {{ errorMessage() }}
+        </div>
+      }
+
+      <div class="search-box">
+        <label class="sr-only" for="lookupInput">Mã bệnh nhân, SĐT hoặc mã phiếu cũ</label>
+        <input
+          id="lookupInput"
+          type="text"
+          class="kiosk-input search-input"
+          placeholder="VD: CR2510012280 hoặc 0901234567"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          (keyup.enter)="search()"
+        />
+
+        <button
+          type="button"
+          class="kiosk-btn kiosk-btn--primary"
+          [disabled]="isSearching()"
+          (click)="search()"
+        >
+          {{ isSearching() ? '⏳ ĐANG TÌM HỒ SƠ...' : '🔍 TRA CỨU TÁI KHÁM' }}
+        </button>
+      </div>
+
+      <div class="numpad-wrap">
+        <app-virtual-numpad
+          (keyPress)="onNumpadKey($event)"
+          (backspace)="onNumpadBackspace()"
+          (clear)="onNumpadClear()"
+        />
+      </div>
+
+      <!-- Helpful 1-tap demo chips -->
+      <div class="demo-box">
+        <div class="demo-box__title">⚡ Mã mẫu thử nhanh (dữ liệu đã seed):</div>
+        <div class="demo-box__chips">
+          @for (item of demoSamples; track item.value) {
+            <button type="button" class="demo-chip" (click)="useSample(item.value)">
+              {{ item.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="back-row">
+        <button type="button" class="kiosk-btn kiosk-btn--outline" (click)="goBack()">
+          ← QUAY LẠI TRANG CHỦ
+        </button>
+      </div>
+    } @else {
+      <!-- STEP B: Patient Profile + Follow-up Appointment + Recent History -->
+      @let result = lookupResult()!;
+
+      <div class="found-banner">
+        <span>✅ ĐÃ TÌM THẤY HỒ SƠ BỆNH NHÂN</span>
+        <button type="button" class="change-btn" (click)="resetSearch()">Nhập mã khác</button>
+      </div>
+
+      <div class="kiosk-card profile-card">
+        <div class="profile-name">{{ result.patient.fullName }}</div>
+        <div class="profile-grid">
+          <div><span class="muted">Mã BN:</span> <strong>{{ result.patient.patientCode }}</strong></div>
+          <div>
+            <span class="muted">Năm sinh:</span>
+            <strong>{{ result.patient.birthYear }} ({{ patientAge() }} tuổi)</strong>
+          </div>
+          <div><span class="muted">Giới tính:</span> <strong>{{ result.patient.gender }}</strong></div>
+          <div><span class="muted">SĐT:</span> <strong>{{ result.patient.phone }}</strong></div>
+          @if (result.patient.bhytNumber) {
+            <div class="profile-bhyt">
+              <span class="muted">Thẻ BHYT:</span> <strong>{{ result.patient.bhytNumber }}</strong>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Case Status & Follow-up Eligibility Section -->
+      @switch (followUpStatus()) {
+        @case ('ELIGIBLE') {
+          @if (result.followUpAppointment; as appt) {
+            <div class="followup-card followup-card--eligible">
+              <div class="followup-card__badge followup-card__badge--ok">
+                ✅ ĐỦ ĐIỀU KIỆN TÁI KHÁM (TRONG ±2 NGÀY)
+              </div>
+              <div class="followup-card__status-msg">{{ result.followUpEvaluation.message }}</div>
+              <div class="followup-card__details">
+                <div>📅 Ngày tái khám: <strong>{{ formatDateKey(appt.scheduledDate) }}</strong></div>
+                <div>🩺 Bác sĩ khám: <strong>{{ appt.doctorName || 'BS. TRỰC PHÒNG KHÁM' }}</strong></div>
+                <div>
+                  🏥 Phòng khám:
+                  <strong>{{ appt.roomName || appt.specialtyName }}</strong>
+                  @if (appt.roomLocation) {
+                    <span> ({{ appt.roomLocation }})</span>
+                  }
+                </div>
+              </div>
+              @if (appt.doctorNote) {
+                <div class="followup-card__note">
+                  📝 <em>Lời dặn bác sĩ:</em> {{ appt.doctorNote }}
+                </div>
+              }
+            </div>
+          }
+        }
+
+        @case ('OVERDUE_RESTART') {
+          <div class="followup-card followup-card--overdue" role="alert">
+            <div class="followup-card__badge followup-card__badge--danger">
+              ⚠️ TRỄ HẸN NHIỀU — PHẢI KHÁM LẠI TỪ ĐẦU
+            </div>
+            <div class="followup-card__status-msg">{{ result.followUpEvaluation.message }}</div>
+            @if (result.followUpAppointment; as appt) {
+              <div class="followup-card__details">
+                <div>📅 Ngày hẹn cũ: <strong>{{ formatDateKey(appt.scheduledDate) }}</strong></div>
+                <div>🩺 Bác sĩ trước: <strong>{{ appt.doctorName || 'BS. TRỰC PHÒNG KHÁM' }}</strong></div>
+                <div>🏥 Phòng cũ: <strong>{{ appt.roomName || appt.specialtyName }}</strong></div>
+              </div>
+            }
+          </div>
+        }
+
+        @case ('CLOSED_RECOVERED') {
+          <div class="followup-card followup-card--closed">
+            <div class="followup-card__badge followup-card__badge--closed">
+              💚 HỒ SƠ ĐÃ ĐÓNG — ĐÃ KHỎE
+            </div>
+            <div class="followup-card__status-msg">{{ result.followUpEvaluation.message }}</div>
+          </div>
+        }
+
+        @case ('TOO_EARLY') {
+          <div class="kiosk-alert kiosk-alert--info">
+            ⏳ {{ result.followUpEvaluation.message }}
+          </div>
+        }
+
+        @default {
+          <div class="kiosk-alert kiosk-alert--info">
+            ℹ️ {{ result.followUpEvaluation.message }}
+          </div>
+        }
+      }
+
+      <!-- Recent Tickets History -->
+      @if (result.recentTickets.length > 0) {
+        <div class="kiosk-card history-card">
+          <div class="history-title">📋 Lịch sử khám gần đây ({{ result.recentTickets.length }})</div>
+          <div class="history-list">
+            @for (tk of result.recentTickets; track tk.ticketCode) {
+              <div class="history-item">
+                <div class="history-item__info">
+                  <div class="history-item__room">{{ tk.roomSnapshot.name }} (STT {{ tk.queueNumber }})</div>
+                  <div class="history-item__meta">
+                    Mã phiếu: {{ tk.ticketCode }} • {{ formatShortDate(tk.issuedAt) }}
+                  </div>
+                </div>
+                <button type="button" class="history-item__btn" (click)="viewOldTicket(tk)">
+                  Xem phiếu
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Action CTAs -->
+      <div class="returning-actions">
+        @if (canFollowUp() && suggestedSpecialtyCode()) {
+          <button type="button" class="kiosk-btn kiosk-btn--success" (click)="proceedQuickFollowUp()">
+            🟢 LẤY SỐ TÁI KHÁM ({{ suggestedSpecialtyName() }}) →
+          </button>
+          <button type="button" class="kiosk-btn kiosk-btn--primary" (click)="proceedFreshExam()">
+            🔵 CHỌN CHUYÊN KHOA KHÁC (KHÁM MỚI) →
+          </button>
+        } @else if (followUpStatus() === 'OVERDUE_RESTART') {
+          <button type="button" class="kiosk-btn kiosk-btn--primary" (click)="proceedFreshExam()">
+            🔄 KHÁM LẠI TỪ ĐẦU (CHỌN CHUYÊN KHOA) →
+          </button>
+        } @else if (followUpStatus() === 'CLOSED_RECOVERED') {
+          <button type="button" class="kiosk-btn kiosk-btn--primary" (click)="proceedFreshExam()">
+            🆕 MỞ ĐỢT KHÁM MỚI (KHÁM LẠI TỪ ĐẦU) →
+          </button>
+        } @else {
+          <button type="button" class="kiosk-btn kiosk-btn--primary" (click)="proceedFreshExam()">
+            🔵 CHỌN CHUYÊN KHOA KHÁM MỚI →
+          </button>
+        }
+      </div>
+    }
+  </section>
+</app-pos-shell>

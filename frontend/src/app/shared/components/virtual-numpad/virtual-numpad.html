@@ -1,0 +1,27 @@
+<div class="numpad" role="group" aria-label="Bàn phím số cảm ứng">
+  @if (showPrefixes()) {
+    <div class="numpad__prefixes">
+      @for (prefix of prefixes; track prefix) {
+        <button type="button" class="numpad__key numpad__key--prefix" (click)="keyPress.emit(prefix)">
+          {{ prefix }}
+        </button>
+      }
+    </div>
+  }
+
+  <div class="numpad__grid">
+    @for (digit of digits; track digit) {
+      <button type="button" class="numpad__key" (click)="keyPress.emit(digit)">
+        {{ digit }}
+      </button>
+    }
+
+    <button type="button" class="numpad__key numpad__key--danger" (click)="clear.emit()">
+      Xóa hết
+    </button>
+    <button type="button" class="numpad__key" (click)="keyPress.emit('0')">0</button>
+    <button type="button" class="numpad__key numpad__key--warn" (click)="backspace.emit()">
+      ⌫ Xóa
+    </button>
+  </div>
+</div>

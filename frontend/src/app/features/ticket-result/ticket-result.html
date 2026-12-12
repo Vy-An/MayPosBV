@@ -1,0 +1,81 @@
+<app-pos-shell [currentStep]="3" [showHomeButton]="true">
+  <section class="result-page">
+    @if (isLoading()) {
+      <div class="kiosk-card loading-state no-print">⏳ Đang tải phiếu khám...</div>
+    } @else if (errorMessage()) {
+      <div class="kiosk-alert kiosk-alert--error no-print" role="alert">
+        ⚠️ {{ errorMessage() }}
+      </div>
+      <button type="button" class="kiosk-btn kiosk-btn--primary no-print" (click)="finishAndGoHome()">
+        🏠 VỀ TRANG CHỦ
+      </button>
+    } @else if (tickets().length > 0) {
+      <div class="result-header no-print">
+        <div class="success-pill">
+          @if (tickets().length > 1) {
+            ✅ ĐÃ CẤP {{ tickets().length }} PHIẾU KHÁM THÀNH CÔNG
+          } @else {
+            ✅ CẤP SỐ THỨ TỰ THÀNH CÔNG
+          }
+        </div>
+      </div>
+
+      @if (failedSpecialties().length > 0) {
+        <div class="kiosk-alert kiosk-alert--error no-print" role="alert">
+          @for (item of failedSpecialties(); track item.specialtyCode) {
+            <div>⚠️ {{ item.specialtyCode }}: {{ item.message }}</div>
+          }
+        </div>
+      }
+
+      <!-- Individual 80mm Thermal Receipts (one separate receipt per specialty) -->
+      <div class="receipts-stack">
+        @for (tk of tickets(); track tk.ticketCode; let idx = $index) {
+          <div class="receipt-item" [class.receipt-item--page-break]="idx < tickets().length - 1">
+            @if (tickets().length > 1) {
+              <div class="receipt-item__badge no-print">
+                🎫 Phiếu {{ idx + 1 }}/{{ tickets().length }} — Khoa {{ tk.specialtyName }} (STT {{ tk.queueNumber }})
+              </div>
+            }
+
+            <!-- Auto-Overflow Reroute Notice Banner -->
+            @if (tk.wasRerouted) {
+              <div class="reroute-banner no-print" role="status">
+                <div class="reroute-banner__title">
+                  🔀 THÔNG BÁO CHUYỂN PHÒNG TỰ ĐỘNG ({{ tk.specialtyName }})
+                </div>
+                <div class="reroute-banner__body">
+                  {{ tk.rerouteReason }}
+                </div>
+              </div>
+            }
+
+            <div class="receipt-holder">
+              <app-ticket-receipt [ticket]="tk" />
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Primary Print & Finish Actions -->
+      <div class="result-actions no-print">
+        <button type="button" class="kiosk-btn kiosk-btn--success print-btn" (click)="printTicket()">
+          @if (tickets().length > 1) {
+            🖨️ IN TẤT CẢ {{ tickets().length }} PHIẾU KHÁM
+          } @else {
+            🖨️ IN PHIẾU KHÁM NGAY
+          }
+        </button>
+
+        <button type="button" class="kiosk-btn kiosk-btn--primary" (click)="finishAndGoHome()">
+          🏠 HOÀN TẤT — VỀ TRANG CHỦ
+        </button>
+
+        <div class="countdown-bar">
+          <span>⏱️ Tự động quay về màn hình chính sau <strong>{{ countdown() }} giây</strong></span>
+          <button type="button" class="extend-btn" (click)="extendTime()">+ Thêm thời gian</button>
+        </div>
+      </div>
+    }
+  </section>
+</app-pos-shell>

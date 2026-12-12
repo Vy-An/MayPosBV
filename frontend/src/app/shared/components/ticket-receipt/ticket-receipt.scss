@@ -1,0 +1,252 @@
+.receipt {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  background: #ffffff;
+  color: #111111;
+  padding: 18px 16px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.14);
+  font-family: 'Be Vietnam Pro', Arial, sans-serif;
+  line-height: 1.35;
+}
+
+.receipt__header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.receipt__logo {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+}
+
+.receipt__hospital {
+  text-align: center;
+}
+
+.receipt__hospital-en {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.receipt__hospital-vi {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.receipt__title {
+  margin: 4px 0 2px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.receipt__time {
+  text-align: center;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.receipt__exam-type {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.receipt__barcode-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.receipt__barcode {
+  max-width: 240px;
+  height: 48px;
+}
+
+.receipt__ticket-code {
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.receipt__patient-info {
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.receipt__row {
+  display: flex;
+  align-items: baseline;
+}
+
+.receipt__row--split {
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.receipt__pair {
+  display: flex;
+  align-items: baseline;
+}
+
+.receipt__lbl {
+  min-width: 82px;
+  flex-shrink: 0;
+}
+
+.receipt__lbl--inline {
+  min-width: auto;
+  margin-right: 6px;
+}
+
+.receipt__val--bold {
+  font-weight: 800;
+}
+
+.receipt__service-section {
+  margin-bottom: 16px;
+}
+
+.receipt__section-heading {
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.receipt__service-grid {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+
+.receipt__stt-col {
+  text-align: center;
+}
+
+.receipt__stt-label {
+  font-size: 12px;
+}
+
+.receipt__stt-num {
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-top: 2px;
+}
+
+.receipt__room-name {
+  font-size: 15px;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1.25;
+}
+
+.receipt__room-loc {
+  font-size: 12.5px;
+  margin-top: 3px;
+}
+
+.receipt__doctor {
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 3px;
+}
+
+.receipt__followup-box {
+  margin-top: 10px;
+  padding: 7px 8px;
+  border: 1.5px solid #111111;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.receipt__followup-title {
+  font-weight: 800;
+  text-align: center;
+  margin-bottom: 4px;
+  letter-spacing: 0.03em;
+}
+
+.receipt__followup-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.receipt__notes {
+  font-size: 11.5px;
+  margin-bottom: 12px;
+  padding-top: 6px;
+  border-top: 1px dashed #cbd5e1;
+}
+
+.receipt__notes-title {
+  font-weight: 700;
+  text-decoration: underline;
+  margin-bottom: 3px;
+}
+
+.receipt__note-item {
+  margin-bottom: 2px;
+}
+
+.receipt__payment {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.receipt__qr-box {
+  width: 110px;
+  height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.receipt__qr-img {
+  width: 110px;
+  height: 110px;
+  display: block;
+}
+
+.receipt__fee-col {
+  text-align: center;
+}
+
+.receipt__fee-label {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.receipt__fee-amount {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.receipt__footer {
+  font-size: 9.5px;
+  color: #334155;
+  border-top: 1px dashed #cbd5e1;
+  padding-top: 6px;
+  text-align: left;
+}
